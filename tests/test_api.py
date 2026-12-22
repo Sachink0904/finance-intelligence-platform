@@ -1,6 +1,5 @@
 from fastapi.testclient import TestClient
 from finops.main import app
-from finops import store
 
 def test_health():
     assert TestClient(app).get("/health").json()["status"] == "ok"
