@@ -1,8 +1,8 @@
 from decimal import Decimal
 from fastapi import FastAPI, HTTPException
 from .engine import reconcile, detect_anomalies
-from .schemas import ReconcileRequest, Transaction, ReviewRequest
-from .store import record_review, list_reviews, list_audit
+from .schemas import ReconcileRequest, Transaction, ReviewRequest, AgentExplainRequest
+from .store import record_review, list_reviews, list_audit\nfrom .agent import explain_findings
 
 app = FastAPI(title="Finance Intelligence Platform", version="0.1.0",
               description="Auditable transaction reconciliation and explainable anomaly review.")
@@ -38,3 +38,13 @@ def reviews():
 @app.get("/v1/audit")
 def audit():
     return {"items": list_audit()}
+
+@app.post("/v1/agent/explain")
+def agent_explain(request: AgentExplainRequest):
+    """Generate evidence-grounded reviewer guidance; never makes a financial decision."""
+    try:
+        return explain_findings(request.findings, request.question)
+    except RuntimeError as exc:
+        raise HTTPException(503, str(exc)) from exc
+    except Exception as exc:
+        raise HTTPException(502, "Explanation service failed; no review decision was made.") from exc
