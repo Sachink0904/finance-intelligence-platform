@@ -12,7 +12,7 @@ Finance teams often compare exports from multiple systems manually. That creates
 
 - Deterministic bank-to-ledger reconciliation using external references, amount, and configurable date tolerance.
 - Explicit exception categories: unmatched bank entries, unmatched ledger entries, amount mismatches, and duplicate bank references.
-- Explainable anomaly rules for unusually large transactions, weekend activity, and repeated references.
+- Explainable anomaly rules for unusually large transactions, weekend activity, and repeated references.\n- Optional LLM review agent that turns supplied findings into evidence-grounded reviewer guidance; it cannot approve transactions or move funds.
 - Human review queue with approve/reject decisions and append-only audit events.
 - REST API, container setup, sample CSV, and automated tests.
 
@@ -36,7 +36,7 @@ The reconciliation and anomaly engines are deterministic Python modules. The API
 ```bash
 python -m venv .venv
 source .venv/bin/activate
-pip install -e ".[dev]"
+pip install -e ".[dev,ai]"
 uvicorn finops.main:app --reload
 ```
 
@@ -66,7 +66,7 @@ curl -X POST http://localhost:8000/v1/reconcile \
 - `POST /v1/anomalies` — evaluate transparent risk rules.
 - `POST /v1/reviews` — record a human decision against an exception.
 - `GET /v1/reviews` — list recorded decisions.
-- `GET /v1/audit` — inspect review audit events.
+- `GET /v1/audit` — inspect review audit events.\n- `POST /v1/agent/explain` — optional LLM-assisted explanation of supplied findings (requires `OPENAI_API_KEY`; set `FINOPS_LLM_MODEL` to override the default model).
 
 ## Design decisions and limitations
 
@@ -75,7 +75,7 @@ curl -X POST http://localhost:8000/v1/reconcile \
 - Matching is reference-first and deterministic. Fuzzy entity resolution is not enabled because uncertain matches should be reviewed, not silently accepted.
 - The default store is SQLite for local evaluation. A production deployment should use PostgreSQL, migrations, managed secrets, authentication/RBAC, and tenant isolation.
 - The current anomaly rules are examples, not a substitute for a validated fraud model. Thresholds should be calibrated to an organisation's data and policies.
-- LLM-generated explanations are deliberately not used to make financial decisions. Any future language-model layer should be grounded in stored evidence and remain advisory.
+- The optional language-model agent is grounded only in submitted findings and is advisory. It does not approve transactions, alter records, or move funds. Reviewers remain responsible for validating its suggestions.
 
 ## Security
 
