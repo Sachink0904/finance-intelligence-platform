@@ -24,3 +24,29 @@ def test_weekend_and_large_value_findings_are_explained():
     findings = detect_anomalies([tx("B1","INV-1","150000",date(2026,12,20))])
     assert {f.code for f in findings} == {"LARGE_VALUE", "WEEKEND_ACTIVITY"}
     assert all(f.explanation and f.evidence for f in findings)
+
+def test_duplicate_bank_reference_is_flagged():
+    result = reconcile(
+        [tx("B1", "DUP", "10"), tx("B2", "DUP", "10")],
+        [tx("L1", "DUP", "10")],
+    )
+    assert result["matched_count"] == 0
+    assert sum(x["type"] == "duplicate_bank_reference" for x in result["exceptions"]) == 2
+
+def test_date_outside_tolerance_is_not_matched():
+    result = reconcile(
+        [tx("B1", "INV-2", "50", date(2026, 12, 1))],
+        [tx("L1", "INV-2", "50", date(2026, 12, 8))],
+        tolerance=2,
+    )
+    assert result["matched_count"] == 0
+    assert any(x["type"] == "date_mismatch" for x in result["exceptions"])
+
+def test_anomaly_evidence_identifies_repeated_reference():
+    findings = detect_anomalies([
+        tx("B1", "REPEAT", "10"),
+        tx("B2", "REPEAT", "11"),
+    ])
+    repeated = [f for f in findings if f.code == "REPEATED_REFERENCE"]
+    assert len(repeated) == 2
+    assert all(f.evidence["occurrences"] == 2 for f in repeated)
