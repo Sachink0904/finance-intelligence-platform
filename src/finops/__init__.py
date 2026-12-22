@@ -1,0 +1,1 @@
+"""Finance Intelligence Platform domain package."""
