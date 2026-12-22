@@ -1,0 +1,16 @@
+services:
+  api:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      FINOPS_DB_PATH: /var/lib/finops/reviews.db
+    volumes:
+      - finops-data:/var/lib/finops
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+volumes:
+  finops-data:
