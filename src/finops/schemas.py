@@ -27,3 +27,7 @@ class ReviewRequest(BaseModel):
     decision: str = Field(pattern=r"^(approved|rejected)$")
     reviewer: str = Field(min_length=1, max_length=120)
     note: str = Field(default="", max_length=1000)
+
+class AgentExplainRequest(BaseModel):
+    question: str = Field(default="Explain the highest-priority findings and what a reviewer should verify.", max_length=1000)
+    findings: list[dict] = Field(min_length=1, max_length=20)
